@@ -1,5 +1,6 @@
 docling[rapidocr]
 onnxruntime
-pypandoc_binary
+python-docx
+opencv-python
 pymupdf
 pyinstaller

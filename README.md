@@ -4,7 +4,7 @@ Aplicativo para Windows que converte **PDFs escaneados** (como contratos) em:
 
 | Saída | Arquivo | Para quê |
 |---|---|---|
-| Word editável | `nome.docx` | Editar o conteúdo (não copia o visual original) |
+| Word editável | `nome.docx` | Editar o conteúdo, com layout parecido com o original |
 | PDF pesquisável | `nome - pesquisavel.pdf` | Mesmo visual do scan, com busca (Ctrl+F) e cópia de texto |
 
 Roda **só com CPU** e **offline**: os documentos não saem do computador.
@@ -14,7 +14,7 @@ Os arquivos são salvos na pasta do PDF original e nunca sobrescrevem um existen
 
 ## Situação
 
-Em desenvolvimento: ainda falta validar com documentos reais e gerar o instalador.
+Em desenvolvimento. A conversão foi testada com poucos contratos reais; falta testar outros modelos e gerar o instalador.
 
 ## Como rodar (desenvolvimento)
 
@@ -37,10 +37,27 @@ Se o PowerShell bloquear a ativação, rode uma vez:
 2. Aguarde a barra terminar.
 3. **Revise valores, datas e CNPJ no original**: o OCR pode errar dígitos.
 
+## Como o Word é montado
+
+O programa lê a posição de cada linha do scan e reconstrói a página:
+
+- margens, centralização, justificado, recuos e tamanho da letra;
+- assinaturas lado a lado e texto do pé da folha no rodapé;
+- tabelas editáveis, com o fundo cinza do cabeçalho;
+- logotipos, assinaturas, carimbos e traços recortados do scan, na mesma posição.
+
+## Testes
+
+```powershell
+python test_word.py
+```
+
 ## Estrutura
 
 ```
-app.py             programa (tela, OCR, Word e PDF pesquisável)
+app.py             programa (tela, OCR e PDF pesquisável)
+word.py            monta o Word com o layout do original
+test_word.py       teste do agrupamento de linhas
 requirements.txt   dependências
 CLAUDE.md          decisões e regras do projeto
 modelos/           modelos de OCR (baixados, fora do Git)
@@ -50,14 +67,16 @@ amostras/          seus PDFs de teste (fora do Git)
 ## Gerar o `.exe`
 
 ```powershell
-pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all pypandoc --collect-all pymupdf app.py
+pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf app.py
 Copy-Item modelos dist\app\modelos -Recurse
 ```
 
 ## Limites conhecidos
 
-- O Word não reproduz fontes, margens, logotipos, assinaturas nem carimbos.
-- Páginas giradas podem desalinhar o texto do PDF pesquisável (não testado).
+- O Word é aproximado: usa sempre Arial, sem itálico nem sublinhado.
+- O texto dentro de carimbos, logotipos e campos manuscritos é imagem, não dá para editar.
+- Tabela que continua na página seguinte pode não sair como tabela.
+- Páginas giradas podem desalinhar o resultado (não testado).
 
 ## Licença
 

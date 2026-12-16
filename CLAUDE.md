@@ -2,7 +2,7 @@
 
 App desktop para Windows que converte **contratos digitalizados (PDF escaneado)** em:
 
-1. **Word editável** (`contrato.docx`): conteúdo e estrutura, sem o visual original.
+1. **Word editável** (`contrato.docx`): parecido com o original (posições e alinhamentos), ainda editável.
 2. **PDF pesquisável** (`contrato - pesquisavel.pdf`): o scan original intacto, com uma camada de texto invisível para buscar e copiar.
 
 Será distribuído como `.exe` para a equipe instalar nas próprias máquinas.
@@ -27,20 +27,32 @@ Será distribuído como `.exe` para a equipe instalar nas próprias máquinas.
 | Parte | Escolha | Motivo |
 |---|---|---|
 | OCR e estrutura | Docling + RapidOCR (ONNX) | Roda bem em CPU, offline |
-| Word | pypandoc (`pypandoc_binary`) | Markdown do Docling → `.docx` |
+| Word | python-docx | Monta o `.docx` a partir das posições do OCR |
 | PDF pesquisável | PyMuPDF | Texto invisível (`render_mode=3`) sobre o scan original |
 | Tela | Tkinter | Já vem no Python, fácil de empacotar |
 | Empacotamento | PyInstaller `--onedir` + Inno Setup | Abre mais rápido que `--onefile` |
 
-**Descartados:** Granite-Docling (lento demais em CPU; só reconsiderar com medição real), Streamlit (servidor no navegador, difícil de empacotar), Word "fiel ao layout" (exige software pago como ABBYY).
+**Descartados:** Granite-Docling (lento demais em CPU; só reconsiderar com medição real), Streamlit (servidor no navegador, difícil de empacotar), Markdown → `.docx` via pypandoc (perdia o layout).
 
-## Arquitetura (`app.py`)
+## Arquitetura (`app.py` e `word.py`)
 
 - `criar_conversor()`: configura o Docling com `force_full_page_ocr=True` e `generate_parsed_pages=True` (mantém as linhas do OCR para o PDF pesquisável).
 - `converter()`: **um único OCR** por arquivo, que gera os dois arquivos.
-- `salvar_word()`: Markdown → `.docx` via pypandoc.
+- `salvar_word()` (em `word.py`): monta o `.docx` a partir das posições do OCR (ver abaixo).
 - `salvar_pdf_pesquisavel()`: abre o PDF original com PyMuPDF e insere cada linha do OCR (`page.cells`) como texto invisível, esticado na horizontal (`morph`) para cobrir a linha. Pula páginas que já têm texto (PDF digital).
 - `App` (Tkinter): a conversão roda em uma thread; a tela é atualizada só pela thread principal, via `queue`.
+
+Como o `word.py` monta cada página (uma seção do Word por página):
+- **Linhas** do OCR viram parágrafos; linhas que enchem a largura se juntam. Bloco recuado (preâmbulo) mantém as quebras originais.
+- **Fonte**: Arial, com tamanho calculado pela largura lida.
+- **Colunas** (assinaturas lado a lado): tabulações.
+- **Tabelas**: estrutura do Docling; texto, vãos, centralização e fundo cinza vêm do scan.
+- **Ficam como imagem** (flutuante, atrás do texto): o que está dentro das figuras do Docling, texto colorido, vertical ou muito alto (carimbos) e todo traço que não é texto.
+- **Pé da folha** vai para o rodapé do Word; se a página estourar, os espaços em branco encolhem.
+
+Os limiares (proporções e distâncias) foram ajustados com poucos contratos: ao mudar um, confira de novo o número de páginas e o visual.
+
+Para conferir o visual em contrato real, cubra com tarjas **todo o texto e todas as imagens** antes de compartilhar qualquer captura (carimbos e manuscritos têm dados pessoais).
 
 Detalhes técnicos importantes:
 - No Docling, `Page.page_no` começa em **1**; no PyMuPDF, o índice da página começa em **0**.
@@ -56,12 +68,13 @@ python -m venv .venv
 pip install -r requirements.txt
 docling-tools models download layout tableformer rapidocr -o modelos
 python app.py
+python test_word.py   # teste do agrupamento de linhas
 ```
 
 Empacotar:
 
 ```bash
-pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all pypandoc --collect-all pymupdf app.py
+pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf app.py
 ```
 
 Depois copie a pasta `modelos/` para dentro de `dist/app/`.
@@ -69,15 +82,20 @@ Depois copie a pasta `modelos/` para dentro de `dist/app/`.
 ## Situação atual
 
 - [x] Protótipo com Tkinter, Word e PDF pesquisável
-- [x] Camada do PDF pesquisável testada com OCR simulado (visual idêntico, acentos e busca OK)
-- [ ] **Testar com o OCR real do Docling** em 2 ou 3 contratos reais (texto, cláusulas, tabelas, tempo por contrato)
-- [ ] Conferir no PDF pesquisável: Ctrl+F num CNPJ e alinhamento da seleção
+- [x] Testado com o OCR real em 2 contratos (cerca de 3 a 5 s por página)
+- [x] Word fiel ao layout, aprovado visualmente, com o mesmo número de páginas do original
+- [x] Alinhamento da seleção no PDF pesquisável aprovado
+- [ ] Testar o Word com contratos de outros modelos
+- [ ] Conferir texto e dígitos (valores, datas, CNPJ) contra o original
+- [ ] Testar a tela clicando em "Escolher PDFs" com vários arquivos
 - [ ] Empacotar e testar num PC **sem Python e sem internet**
 - [ ] Alinhar com a TI: antivírus e `.exe` sem assinatura; licença **AGPL do PyMuPDF**
-- [ ] Opcional: instalador Inno Setup, número de versão, páginas giradas (`/Rotate`) no PDF pesquisável
+- [ ] Opcional: instalador Inno Setup, número de versão, páginas giradas (`/Rotate`)
 
 ## Limites conhecidos
 
-- O Word não reproduz fontes, margens, logotipo, assinaturas e carimbos (por isso existe o PDF pesquisável).
-- PDFs com páginas giradas podem desalinhar a camada de texto (não testado).
+- O Word é aproximado: fonte sempre Arial, sem itálico nem sublinhado; negrito só em títulos e cabeçalho de tabela.
+- Texto dentro de carimbos, logotipos e manuscritos é imagem (não editável).
+- Tabela que continua na página seguinte pode não ser reconhecida como tabela.
+- PDFs com páginas giradas podem desalinhar o Word e a camada de texto (não testado).
 - OCR pode errar dígitos: a tela avisa para revisar valores, datas e CNPJ no original.

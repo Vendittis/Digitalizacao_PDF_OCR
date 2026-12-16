@@ -50,23 +50,14 @@ def converter(conversor, pdf: Path) -> None:
     """Uma única leitura (OCR) gera os dois arquivos."""
     from docling.datamodel.base_models import ConversionStatus
 
+    from word import salvar_word  # importado aqui para a janela abrir rápido
+
     resultado = conversor.convert(pdf)
     if resultado.status != ConversionStatus.SUCCESS:
         raise RuntimeError("conversão incompleta, confira o PDF")
 
-    salvar_word(resultado, caminho_livre(pdf, "", ".docx"))
+    salvar_word(resultado, pdf, caminho_livre(pdf, "", ".docx"))
     salvar_pdf_pesquisavel(resultado, pdf, caminho_livre(pdf, " - pesquisavel", ".pdf"))
-
-
-def salvar_word(resultado, destino: Path) -> None:
-    import pypandoc
-
-    pypandoc.convert_text(
-        resultado.document.export_to_markdown(),
-        "docx",
-        format="gfm",
-        outputfile=str(destino),
-    )
 
 
 def salvar_pdf_pesquisavel(resultado, pdf: Path, destino: Path) -> None:
