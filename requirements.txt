@@ -1,0 +1,5 @@
+docling[rapidocr]
+onnxruntime
+pypandoc_binary
+pymupdf
+pyinstaller
