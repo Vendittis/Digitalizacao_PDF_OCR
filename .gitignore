@@ -16,3 +16,9 @@ dist/
 *.pdf
 *.docx
 amostras/
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.log

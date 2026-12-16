@@ -7,16 +7,17 @@ App desktop para Windows que converte **contratos digitalizados (PDF escaneado)*
 
 Será distribuído como `.exe` para a equipe instalar nas próprias máquinas.
 
-## Sobre o desenvolvedor
+## Como responder
 
-- Ricardo, iniciante em Python. **Responda sempre em português (PT-BR).**
+- **Responda sempre em português (PT-BR).**
 - Explique cada mudança de forma direta, com o motivo e, quando fizer sentido, alternativas.
-- Prefere passo a passo, listas e exemplos práticos. Pergunte antes de decisões que mudam o rumo do projeto.
+- Use passo a passo, listas e exemplos práticos. Pergunte antes de decisões que mudam o rumo do projeto.
 
 ## Restrições (não negociáveis)
 
 - **Só CPU**: as máquinas da equipe não têm placa de vídeo. 16 GB de RAM.
 - **Offline** depois de instalado: os modelos ficam na pasta `modelos/` ao lado do programa.
+- **Repositório público** no GitHub: nada sensível ou pessoal em código, testes, exemplos ou commits.
 - **Dados sensíveis**: contratos reais nunca entram no Git, em logs ou em serviços externos.
 - **Nunca sobrescrever** arquivos de saída (podem ter revisões manuais). Use `caminho_livre()`.
 - Windows, usuários sem Python instalado.
@@ -50,10 +51,10 @@ Detalhes técnicos importantes:
 ## Comandos
 
 ```bash
-python -m venv venv
-venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-docling-tools models download -o modelos
+docling-tools models download layout tableformer rapidocr -o modelos
 python app.py
 ```
 
