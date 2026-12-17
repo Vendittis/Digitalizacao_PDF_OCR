@@ -144,7 +144,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         tela.iniciar(self)
-        self.title("Digitalização de contratos")
+        self.title("Digitalização de documentos")
         self.configure(bg=FUNDO)
         self._icone = tela.icone("app", 64)
         self.iconphoto(True, self._icone)
@@ -188,7 +188,7 @@ class App(tk.Tk):
         tk.Label(topo, image=tela.icone("app", px(52)), bg=FUNDO).pack(side="left")
         textos = tk.Frame(topo, bg=FUNDO)
         textos.pack(side="left", padx=px(14))
-        tk.Label(textos, text="Digitalização de contratos", font=fonte(19, "semi"), fg=TEXTO, bg=FUNDO).pack(anchor="w")
+        tk.Label(textos, text="Digitalização de documentos", font=fonte(19, "semi"), fg=TEXTO, bg=FUNDO).pack(anchor="w")
         tk.Label(textos, text="Transforme PDFs escaneados em Word editável e PDF pesquisável.",
                  font=fonte(10), fg=SUAVE, bg=FUNDO).pack(anchor="w")
         selo = Cartao(topo, fundo=FUNDO, cor=BRANCO, borda=BORDA, raio=16, pad=7, sombra=False, largura_auto=True)
