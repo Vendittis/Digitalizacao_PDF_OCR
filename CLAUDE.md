@@ -69,6 +69,7 @@ pip install -r requirements.txt
 docling-tools models download layout tableformer rapidocr -o modelos
 python app.py
 python test_word.py   # teste do agrupamento de linhas
+python gerar_amostras.py --avaliar   # PDFs escaneados fictícios + taxa de acerto do OCR
 ```
 
 Empacotar:
