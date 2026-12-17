@@ -22,3 +22,6 @@ amostras/
 *.tif
 *.tiff
 *.log
+
+# Executável gerado
+*.exe
