@@ -29,7 +29,7 @@ Será distribuído como `.exe` para a equipe instalar nas próprias máquinas.
 | OCR e estrutura | Docling + RapidOCR (ONNX) | Roda bem em CPU, offline |
 | Word | python-docx | Monta o `.docx` a partir das posições do OCR |
 | PDF pesquisável | PyMuPDF | Texto invisível (`render_mode=3`) sobre o scan original |
-| Tela | Tkinter | Já vem no Python, fácil de empacotar |
+| Tela | Tkinter + Pillow | Tkinter já vem no Python; o Pillow (já instalado pelo Docling) desenha cartões e ícones com bordas suaves, sem dependência nova |
 | Empacotamento | PyInstaller `--onedir` + Inno Setup | Abre mais rápido que `--onefile` |
 
 **Descartados:** Granite-Docling (lento demais em CPU; só reconsiderar com medição real), Streamlit (servidor no navegador, difícil de empacotar), Markdown → `.docx` via pypandoc (perdia o layout).
@@ -40,7 +40,8 @@ Será distribuído como `.exe` para a equipe instalar nas próprias máquinas.
 - `converter()`: **um único OCR** por arquivo, que gera os dois arquivos.
 - `salvar_word()` (em `word.py`): monta o `.docx` a partir das posições do OCR (ver abaixo).
 - `salvar_pdf_pesquisavel()`: abre o PDF original com PyMuPDF e insere cada linha do OCR (`page.cells`) como texto invisível, esticado na horizontal (`morph`) para cobrir a linha. Pula páginas que já têm texto (PDF digital).
-- `App` (Tkinter): a conversão roda em uma thread; a tela é atualizada só pela thread principal, via `queue`.
+- `App` (Tkinter): a conversão roda em uma thread; a tela é atualizada só pela thread principal, via `queue`. O usuário marca os formatos (Word e/ou PDF pesquisável), escolhe onde criar a pasta e o nome dela; `pasta_livre()` garante pasta nova. `converter()` recebe a pasta e os formatos e devolve os arquivos criados.
+- `tela.py`: componentes visuais (cartão arredondado, botão, barra, ícones), todos desenhados com Pillow em alta resolução. Tamanhos passam por `px()` por causa da escala do Windows (o app declara DPI aware). Para conferir o visual sem expor contratos, use PDFs fictícios (`gerar_amostras.py`).
 
 Como o `word.py` monta cada página (uma seção do Word por página):
 - **Linhas** do OCR viram parágrafos; linhas que enchem a largura se juntam. Bloco recuado (preâmbulo) mantém as quebras originais.
@@ -69,13 +70,14 @@ pip install -r requirements.txt
 docling-tools models download layout tableformer rapidocr -o modelos
 python app.py
 python test_word.py   # teste do agrupamento de linhas
+python test_app.py    # teste das pastas de saída
 python gerar_amostras.py --avaliar   # PDFs escaneados fictícios + taxa de acerto do OCR
 ```
 
 Empacotar:
 
 ```bash
-pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf app.py
+pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf --collect-all latex2mathml --collect-all docling_parse --collect-all docling_ibm_models --collect-all pypdfium2 --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all huggingface_hub --collect-all torchvision --collect-all kernels app.py
 ```
 
 Depois copie a pasta `modelos/` para dentro de `dist/app/`.

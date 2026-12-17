@@ -8,7 +8,7 @@ Aplicativo para Windows que converte **PDFs escaneados** (como contratos) em:
 | PDF pesquisável | `nome - pesquisavel.pdf` | Mesmo visual do scan, com busca (Ctrl+F) e cópia de texto |
 
 Roda **só com CPU** e **offline**: os documentos não saem do computador.
-Os arquivos são salvos na pasta do PDF original e nunca sobrescrevem um existente.
+Os arquivos são salvos numa pasta nova, escolhida por você, e nunca sobrescrevem um existente.
 
 > **Este repositório é público.** Nunca envie documentos reais, trechos deles ou dados de pessoas e empresas.
 
@@ -33,9 +33,11 @@ Se o PowerShell bloquear a ativação, rode uma vez:
 
 ## Como usar
 
-1. Clique em **Escolher PDFs** (pode selecionar vários).
-2. Aguarde a barra terminar.
-3. **Revise valores, datas e CNPJ no original**: o OCR pode errar dígitos.
+1. **Arquivos**: clique em **Escolher PDFs** (pode selecionar vários).
+2. **Formato de saída**: marque Word, PDF pesquisável ou os dois.
+3. **Destino**: escolha onde criar a pasta e o nome dela. O programa cria uma pasta nova (nunca usa uma que já existe) e salva os arquivos lá.
+4. Clique em **Converter** e acompanhe cada arquivo na lista. Ao terminar, use **Abrir pasta**.
+5. **Revise valores, datas e CNPJ no original**: o OCR pode errar dígitos.
 
 ## Como o Word é montado
 
