@@ -77,10 +77,10 @@ python gerar_amostras.py --avaliar   # PDFs escaneados fictícios + taxa de acer
 Empacotar:
 
 ```bash
-pyinstaller --onedir --windowed --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf --collect-all latex2mathml --collect-all docling_parse --collect-all docling_ibm_models --collect-all pypdfium2 --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all huggingface_hub --collect-all torchvision --collect-all kernels app.py
+pyinstaller --onedir --windowed --name "Conversor OCR" --collect-all docling --collect-all rapidocr --collect-all docx --collect-all pymupdf --collect-all latex2mathml --collect-all docling_parse --collect-all docling_ibm_models --collect-all pypdfium2 --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all huggingface_hub --collect-all torchvision --collect-all kernels app.py
 ```
 
-Depois copie a pasta `modelos/` para dentro de `dist/app/`.
+Depois copie a pasta `modelos/` para dentro de `dist/Conversor OCR/`.
 
 ## Situação atual
 
